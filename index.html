@@ -636,7 +636,7 @@ window.addEventListener('resize', sizePanels);
 <script>
 /* ── 이벤트 수집 (구글 시트 '라이트매니저가이드_이벤트로그'로 전송) ──
    열: timestamp · event_type · event_detail · tab · session_id · device_id · visit_count (기존과 동일)
-   page_view의 event_detail에 유입 출처를 남김: from=링크 출처(?from=) | env=열린 환경 | ref=이전 페이지 | mid=매치 id(?mid=) */
+   page_view의 event_detail에 유입 출처를 남김: from=링크 출처(?from=) | env=열린 환경 | ref=이전 페이지 | src=앱 진입점(?src=, 신청 완료 complete·라커룸 locker) | mid=매치 id(?mid=) */
 (function(){
   const ANALYTICS_URL = 'https://script.google.com/macros/s/AKfycbxXD9I2gh6gejaxALJ1s3DHgGy39hn0hspTvvVHAoqV4V-IISYXzx0x3me5tCHlwKQc/exec';
   const store = (s, k, v) => { try { if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch(e) { return null; } };
@@ -658,12 +658,12 @@ window.addEventListener('resize', sizePanels);
   }
   window.lmgTrack = track;
 
-  // 유입 출처: 링크에 붙인 ?from= / ?mid= + 열린 환경(카카오톡 인앱=알림톡 등) + 이전 페이지
+  // 유입 출처: 링크에 붙인 ?from= / ?src= / ?mid= + 열린 환경(카카오톡 인앱=알림톡 등) + 이전 페이지
   const q = new URLSearchParams(location.search), ua = navigator.userAgent || '';
   const env = /KAKAOTALK/i.test(ua) ? 'kakaotalk' : /Instagram/i.test(ua) ? 'instagram' : /plab/i.test(ua) ? 'plab_app'
     : (/; wv\)|WebView|(iPhone|iPad).*AppleWebKit(?!.*Safari)/i.test(ua) ? 'webview' : 'browser');
   let ref = '-'; try { ref = document.referrer ? new URL(document.referrer).hostname : '-'; } catch(e) {}
-  const src = ['from=' + (q.get('from') || '-'), 'env=' + env, 'ref=' + ref].concat(q.get('mid') ? ['mid=' + q.get('mid')] : []).join('|');
+  const src = ['from=' + (q.get('from') || '-'), 'env=' + env, 'ref=' + ref].concat(q.get('src') ? ['src=' + q.get('src')] : [], q.get('mid') ? ['mid=' + q.get('mid')] : []).join('|');
   const t0 = Date.now();
   track('page_view', src, 'flow');
 
